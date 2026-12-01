@@ -278,4 +278,52 @@ Sachant que $D > 0$ (tarif de pointe), l'objectif de minimisation force un $P^{\
   \item \textbf{Avec prime (1.6) :} le plan aplatit le profil. Le dépôt tire une puissance constante de 391,9~kW de 20\,h à 4\,h, au lieu de 600~kW concentrés sur les heures à 6~cents. Une partie de l'énergie est donc achetée à 9~cents, ce qui coûte 31,22~\$ de plus, mais la prime baisse de 83,25~\$. La facture totale diminue de 52,03~\$ par rapport à la question 1.4.
 \end{itemize}
 
+\subsection*{1.7}
+\paragraph{(a)}
+Le modèle de la question 1.2 (\texttt{Q1.2.mzn}) a été résolu avec HiGHS sur \texttt{depot\_12.dzn} en faisant varier la limite du réseau $G$.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|r|r|r|r|r|r|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    $G$ (kW) & 450 & 500 & 550 & 600 & 650 & 700 & 750 & 800 & 900 \\
+    \hline
+    Énergie (\$) & 323{,}55 & 316{,}05 & 308{,}55 & 301{,}05 & 293{,}55 & 286{,}05 & 278{,}55 & 272{,}70 & 272{,}70 \\
+    \hline
+  \end{tabular}
+  \caption{Coût optimal de l'énergie selon la limite du réseau (\texttt{depot\_12}).}
+  \label{tab:q17a}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{1_7a_cout_vs_limite.png}
+  \caption{Coût optimal de l'énergie en fonction de la limite du réseau (\texttt{depot\_12}, 12 bus).}
+  \label{fig:q17a}
+\end{figure}
+
+\paragraph{Allure de la courbe}
+La courbe est décroissante, linéaire par morceaux (et convexe bien entendu), ce qui est cohérent pour un programme linéaire.
+\begin{itemize}
+  \item \textbf{De 450 à 750~kW : droite de pente $-0{,}15$~\$/kW.} Chaque tranche de 50~kW fait baisser le coût de exactement 7{,}50~\$. La contrainte/limite du réseau est active pendant les périodes à 6~cents (23\,h à 4\,h) : 50~kW de plus permettent d'y acheter $50 \times 5 = 250$~kWh supplémentaires, qui étaient auparavant achetés à 9~cents. L'économie est de $250 \times 0{,}03 = 7{,}50$~\$. La pente correspond donc à la valeur duale (prix implicite) de la contrainte de limite du réseau : $5~\text{h} \times 3~\text{cents/kWh} = 0{,}15$~\$ par kW.
+  \item \textbf{Au-delà d'environ 780-790~kW : plateau à 272{,}70~\$.} Entre 750 et 800~kW, la baisse n'est plus que de 5{,}85~\$ (272{,}70~\$-278{,}55~\$), ce qui signifie que la limite cesse d'être active vers environ $750 + 5{,}85/0{,}15 = 789$~kW. Au-delà de cette limite, toute la recharge du soir peut se faire durant les périodes à 6~cents. Ainsi, augmenter le terme de droite ne change plus rien comme la contrainte n'est plus active.
+\end{itemize}
+En pratique, négocier une limite plus élevée n'a d'intérêt que jusqu'à ce plateau, et chaque kW gagné en dessous de ce seuil vaut 0{,}15~\$ (valeurduale) par jour sur le coût de l'énergie. Par contre, comme nous avons vu à la question 1.6, ce modèle ignore toutefois la prime de puissance. Augmenter avec la limite du réseau en tenant compte de la prime n'aurait pas d'intérêt.
+
+\paragraph{(b)}
+La valeur marginale d'un kW supplémentaire de capacité est la valeur duale de la contrainte $\sum_b p_{bt} \le G$, soit la pente de la courbe de la figure~\ref{fig:q17a}.
+
+\begin{itemize}
+  \item \textbf{À 600~kW :} Comme le graphique le montre, autour de 600~kW, le coût baisse de 7{,}50~\$ (pente constante) par tranche de 50~kW (de 308{,}55 à 301{,}05 puis à 293{,}55~\$), soit
+  \[ \frac{\Delta z}{\Delta G} = -\frac{7{,}50}{50} = -0{,}15~\$/\text{kW par jour}. \]
+  Un kW de plus pendant les 10 périodes à 6~cents (5~h) permet de déplacer 5~kWh d'une période à 9~cents vers une période à 6~cents, ce qui économise $5 \times 3 = 15$~cents.
+
+  \item \textbf{À 450~kW :} la valeur est la même, 0{,}15~\$/kW puisque la pente est constante de 450 à 789~kW. Sur cet interval, la structure de la solution optimale ne change pas sur cet intervalle : la limite est active sur les périodes à 6~cents, et l'énergie déplacée provient des périodes à 9~cents. Seule la quantité déplacée varie.
+
+  \item \textbf{À 800~kW :} la valeur marginale est nulle. On est sur le plateau (272{,}70~\$ à 800 et à 900~kW) : la limite n'est plus active, car toute la recharge du soir tient déjà dans les périodes à 6~cents. Par complémentarité, une contrainte non active a une valeur duale nulle ; un kW de plus ne rapporte rien.
+  
+  \item \textbf{Comparaison avec la prime de puissance :} La prime coûte $D = 40$~cents par kW de pointe, soit 0{,}40~\$/kW par jour (240~\$ pour 600~kW, tableau~\ref{tab:q14}). C'est plus de deux fois et demie la valeur d'un kW de capacité pour le coût de l'énergie (0{,}15~\$/kW). Augmenter la pointe pour profiter davantage des heures à 6~cents n'est donc pas rentable : chaque kW de pointe supplémentaire économise au plus 0{,}15~\$ d'énergie, mais coûte 0{,}40~\$ de prime. À l'inverse, réduire la pointe est avantageux, ce qui explique pourquoi le modèle de la question 1.6 abaisse la pointe de 600 à 391{,}9~kW, quitte à acheter de l'énergie à 9~cents. Négocier une limite du réseau plus élevée n'a donc pas d'intérêt tant que la prime s'applique sur la pointe réelle.
+\end{itemize}
+
 \end{document}
