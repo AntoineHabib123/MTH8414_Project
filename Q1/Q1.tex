@@ -326,4 +326,45 @@ La valeur marginale d'un kW supplémentaire de capacité est la valeur duale de 
   \item \textbf{Comparaison avec la prime de puissance :} La prime coûte $D = 40$~cents par kW de pointe, soit 0{,}40~\$/kW par jour (240~\$ pour 600~kW, tableau~\ref{tab:q14}). C'est plus de deux fois et demie la valeur d'un kW de capacité pour le coût de l'énergie (0{,}15~\$/kW). Augmenter la pointe pour profiter davantage des heures à 6~cents n'est donc pas rentable : chaque kW de pointe supplémentaire économise au plus 0{,}15~\$ d'énergie, mais coûte 0{,}40~\$ de prime. À l'inverse, réduire la pointe est avantageux, ce qui explique pourquoi le modèle de la question 1.6 abaisse la pointe de 600 à 391{,}9~kW, quitte à acheter de l'énergie à 9~cents. Négocier une limite du réseau plus élevée n'a donc pas d'intérêt tant que la prime s'applique sur la pointe réelle.
 \end{itemize}
 
+\paragraph{(c)}
+\textbf{Programme linéaire utilisé.} On reprend le modèle de la question 1.2, mais la limite du réseau $G$ devient une variable $L \geq 0$ (kW), et on minimise cette variable (\texttt{Q1\_7c.mzn}) :
+\[ \min\ L \quad \text{s.c.} \quad \text{contraintes 1 à 4 de la question 1.2}, \qquad \sum_{b \in B} p_{bt} \leq L \quad \forall t \in \mathcal{T}. \]
+Le modèle reste linéaire, car $L$ apparaît seulement au premier degré. Sa valeur optimale $L^*$ est la plus petite limite réalisable :
+\begin{itemize}
+  \item si $G \geq L^*$, le plan optimal de ce modèle tire au plus $L^* \leq G$ à chaque période, donc il est réalisable pour la question 1.2 ;
+  \item si $G < L^*$, un plan réalisable pour la question 1.2 serait aussi réalisable ici avec $L = G < L^*$, ce qui contredit l'optimalité de $L^*$.
+\end{itemize}
+
+\textbf{Résultat.} Avec HiGHS sur \texttt{depot\_12.dzn} :
+\[ L^* = \frac{3075}{11} \approx 279{,}55~\text{kW}. \]
+On l'a vérifié en fixant la limite : le problème de la question 1.2 est irréalisable à $G = 279{,}5$~kW, et réalisable à $G = 279{,}55$~kW. C'est bien en dessous de toutes les limites testées en (a), qui étaient donc toutes réalisables.
+
+\textbf{Bus et moment responsables.} Les valeurs duales de la contrainte $\sum_b p_{bt} \leq L$ sont non nulles (égales à $1/22$ en valeur absolue) sur 22 périodes, et nulles ailleurs :
+\[ S = \{25, \dots, 28\} \cup \{31, \dots, 48\}, \quad \text{soit 16\,h à 18\,h, puis 19\,h à 4\,h}. \]
+Ces 22 multiplicateurs valent $1/22$ et leur somme fait 1 : c'est la contrainte duale associée à $L$, dont le coefficient dans l'objectif vaut 1. En additionnant les 22 contraintes saturées, on obtient
+\[ \sum_{t \in S} \sum_{b \in B} \frac{p_{bt}}{h} \;\leq\; \frac{|S|}{h}\,L = 11\,L. \]
+À gauche, on trouve l'énergie (kWh) fournie pendant les périodes de $S$. À droite, on trouve ce que le réseau peut fournir pendant ces 11~heures. Or chaque bus doit recevoir pendant $S$ une quantité minimale d'énergie, imposée par son horaire : une batterie ne dépasse jamais 450~kWh, donc l'énergie d'un trajet de l'après-midi ne peut pas être stockée d'avance et doit être rechargée après le retour.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|*{12}{r|}r|}
+    \hline
+    \rowcolor{gray!15}
+    Bus & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & Total \\
+    \hline
+    kWh & 225 & 225 & 150 & 225 & 300 & 450 & 150 & 300 & 300 & 300 & 225 & 225 & 3075 \\
+    \hline
+  \end{tabular}
+  \caption{Énergie que chaque bus doit obligatoirement recevoir pendant les périodes de $S$ (\texttt{depot\_12}).}
+  \label{tab:q17c}
+\end{table}
+
+On en déduit $11\,L \geq 3075$, donc $L \geq 3075/11 \approx 279{,}55$~kW, ce qui est exactement $L^*$. Le goulot d'étranglement est donc \textbf{le retour du soir} : les 12 bus terminent leur dernier trajet entre 17\,h (bus 7) et 1\,h\,30 (bus 12), et tous doivent être pleins à 4\,h. Ils doivent récupérer au total 3075~kWh en 11~heures utiles. Les bus les plus contraignants sont :
+\begin{itemize}
+  \item \textbf{le bus 6}, qui doit recevoir toute son énergie de la journée (450~kWh) pendant $S$ : son court séjour de 16\,h à 18\,h (périodes 25 à 28) tombe entièrement dans $S$, et il repart aussitôt pour un trajet de 150~kWh ;
+  \item \textbf{le bus 5}, qui ne peut prendre que 150~kWh hors de $S$ (périodes 23 et 24, de 15\,h à 16\,h) avant son second trajet ;
+  \item \textbf{les bus 8, 9 et 10}, qui rentrent entre 19\,h et 21\,h (périodes 31 à 35) avec 300~kWh à récupérer.
+\end{itemize}
+Les périodes 29 et 30 (18\,h à 19\,h) ne font pas partie de $S$ : seul le bus 7 est alors au dépôt, et il ne peut tirer que 150~kW, moins que $L^*$. Il en profite pour récupérer 150 de ses 300~kWh.
+
 \end{document}
