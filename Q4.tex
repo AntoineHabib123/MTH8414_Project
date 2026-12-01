@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+
+
+\title{Projet, MTH8414}
+\author{Antoine Habib, Isaac Valin, Kinan Toutoungy}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Question 4}
+\subsection*{a)}
+%Tableau
+\begin{table}[htbp]
+  \centering
+  \caption{Synthèse des plans obtenus sur l'instance de référence (\texttt{depot\_12.dzn}).}
+  \label{tab:synthese}
+  \begin{tabular}{lccccc}
+    \toprule
+    Question                         & 1.5  & 1.6       & 2.2       & 2.4                & 3.4 \\
+                                    
+    \midrule
+    Chargeurs lents                  & 0          & 0         & 1         & 1                  & 0 \\
+    Chargeurs rapides                & 12   & 12  & 2         & 2                  & 2 \\
+    Puissance de pointe (kW)         & 900        & 391.9     & 350       & 350                & 300 \\
+    \midrule
+    Coût de l'énergie (\$)           & 471.00     & 332.27    & 362.00    & 362.00             & 397.50 \\
+    Prime de puissance (\$)          & 360.00     & 156.75    & 140.00    & 140.00             & 120.00 \\
+    Coût des chargeurs (\$)          & 480.00 & 480.00 & 95.00 & 95.00             & 80.00 \\
+    Coût des branchements (\$)       & --   & --  & --  & 57.00              & 57.00 \\
+    \midrule
+    \textbf{Coût journalier total (\$)} & \textbf{1311.00} & \textbf{969.02} & \textbf{597.00} & \textbf{654.00} & \textbf{654.50} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection*{b)}
+%Explication relaxation
+Partie 1 est relaxation de la partie 2, comme l'est expliqué dans la question 2.2.  Les solutions de la partie 2 respectent toutes les contraintes de 1 (prime + energie), en rajoutant des coûts strictement positifs associés au chargeurs, puis ensuite au branchements. L'objectif de la partie 2 contient les mêmes termes d'énergie et de prime que celui de la partie 1
+\medskip
+Également, la partie 2 est une relaxation de la 3. Une session de la partie 3 correspond à une solution de la partie 2. On branche un bus à un charge choisi puis on recharge à pleine puissance en comptant un seul branchement. Dans la partie 2, on peu moduler la puissance, intérompre la recharge, changer de chargeur et répartir l'énergie entre séjours, contrairement à la 3 qui impose une seule session continue par séjour, à pleine puissance, avec un chargeur puis une énergie fixe. On pert donc en coûts 
+\medskip
+Chaque modèle donne une borne inférieur au suivant. Les résultats du tableau corroborent cette analyse.  
+\[ 489.02\ (1.6) \;\leq\; 597.00\ (2.2) \;\leq\; 654.00\ (2.4) \;\leq\; 654.50\ (3.4). \]
+
+\subsection*{c)}
+\subsubsection*{i}Recommendation pour le nombre de chargeurs à acheter pour les dix prochaines années:
+
+\medskip
+\noindent
+On passe à un programme stochastique à deux étapes qui nous demande d'acheter les chargeurs avant de connaître la demande journalière à l'avenir. On suggère se basé sur la modèle de la partie 2 (PLNE) puis le tester sur plusieurs journées avec demandes différentes. Par exemple, en fin de semaine, on en fonction des saisons. Le modèle de la partie 1 suppose que chaque bus à son propre chargeur donc ne prend pas de décision à se niveau. Comme nous avons expliqué dans la question 2, on sait que notre solution est proche de l'optimum, donc ce choix se justifie bien. La décision du nombre de chargeurs est peu affecté par la prise en compte des branchements comme indique le tableau.  
+
+\subsubsection*{ii} Recommendation de modèle pour horaire de recharge de la nuit lorsque certains bus sont en retard. 
+
+\medskip
+\noindent
+En fonction du nombre de chargeur installé qui serait donc décidé par le modèle 2, nous suggèrons d'utiliser le modèle de la partie 3. Donc le modèle traiterait $N_k$ comme une donnée et donc optimiserait uniquement l'horaire de recharge de la nuit en question. La résolution est très rapide donc peu se faire le jours même. 
+
+
+\subsection*{d)}
+
+\end{document}
