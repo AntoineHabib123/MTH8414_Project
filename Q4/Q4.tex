@@ -64,5 +64,21 @@ En fonction du nombre de chargeur installé qui serait donc décidé par le mod�
 
 
 \subsection*{d)}
+Voici trois enrichissements réalistes, un pour chacun des trois modèles.
+
+\subsubsection*{1. Courbe de recharge réelle (modèle de la partie 1)}
+En pratique, une batterie ne se recharge pas à puissance constante jusqu'au bout : quand elle approche de la pleine charge, le chargeur doit réduire la puissance pour la protéger. On peut approcher ce comportement par une contrainte linéaire qui limite la puissance selon l'énergie qui manque dans la batterie :
+\[ p_{bt} \;\leq\; \alpha \,(C - E_{b,t-1}) \qquad \forall b \in B,\ \forall t \in \mathcal{T}. \]
+Ici, $C - E_{b,t-1}$ est l'énergie qui manque au début de la période (kWh), et $\alpha$ (kW par kWh manquant) est un paramètre fourni par le fabricant. Plus la batterie est pleine, plus la puissance permise est faible. Le modèle reste un programme linéaire. Le modèle de la partie 1 est le plus naturel, puisque la puissance y est une variable continue qui peut changer à chaque période. Cet enrichissement est incompatible avec les sessions à pleine puissance constante de la partie 3.
+
+\subsubsection*{2. Batterie stationnaire au dépôt (modèle de la partie 2)}
+La société pourrait installer une grande batterie fixe au dépôt. Elle se chargerait la nuit à 6~cents, puis se déchargerait dans les bus pendant les heures chères ou au moment de la pointe. On ajoute un nombre entier $n^{\text{bat}}$ de modules achetés, de capacité $C^{\text{bat}}$ chacun, et pour chaque période $t$ la puissance de charge $u_t \geq 0$, la puissance de décharge $v_t \geq 0$ et le niveau $S_t$ :
+\[ S_t = S_{t-1} + \frac{u_t - v_t}{h}, \qquad 0 \leq S_t \leq C^{\text{bat}}\, n^{\text{bat}}, \qquad S_0 = S_T. \]
+La première équation est le bilan d'énergie de la batterie, comme pour les bus. La deuxième borne son niveau par la capacité achetée. La troisième permet de répéter le même plan chaque jour. La puissance appelée au réseau devient $\sum_b p_{bt} + u_t - v_t$, et c'est elle qui doit respecter la limite du réseau et qui détermine la pointe facturée. On ajoute enfin le coût journalier des modules à l'objectif. Le modèle de la partie 2 est le plus naturel, car il s'agit, comme pour les chargeurs, d'une décision d'investissement en nombres entiers.
+
+\subsubsection*{3. Nombre limité d'employés pour brancher les bus (modèle de la partie 3)}
+Chaque branchement demande un employé pendant quelques minutes. La nuit, un seul employé peut être en poste, et deux bus ne peuvent donc pas être branchés au même moment. On modélise chaque branchement comme une courte tâche d'une période qui commence au début de la session, et on limite le nombre de branchements simultanés au nombre d'employés $W$ :
+\[ \texttt{cumulative}\big(\texttt{debut},\ [1,\dots,1],\ [1,\dots,1],\ W\big). \]
+Les arguments sont, dans l'ordre : le début de la session de chaque séjour (variable déjà présente dans \texttt{Q3\_2.mzn}), la durée de chaque branchement (1 période), la ressource consommée par chaque branchement (1 employé) et la capacité (le nombre d'employés). Si le nombre d'employés varie selon l'heure, on ajoute une tâche fictive qui occupe les employés absents. Le modèle de la partie 3 est le plus naturel, puisque chaque session y est déjà une tâche avec un début et une durée, et que la contrainte globale \texttt{cumulative} y est déjà utilisée pour les chargeurs. Dans les parties 1 et 2, il faudrait d'abord ajouter des variables binaires pour repérer le début de chaque recharge, comme à la question 2.4.
 
 \end{document}
