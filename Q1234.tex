@@ -495,11 +495,11 @@ Ces valeurs bornent inférieurement les valeurs optimales des solutions de la qu
 
 
 \subsection*{Question 2.3}
- Dans le cas de l'instance de référence, la valeur de la facture totale dans le solution optimale du problème relaxé est de 597.00. Cette solution propose 5 installations, une de type 1 et deux de type 2. 
+ On relaxe $N_k \in [0, n_B]$ et $x_{btk} \in [0,1]$.
+Les autres contraintes ne changent pas. En resolvant pour l'instnace de référence, la valeur de la facture totale dans la solution optimale du problème relaxé est de 593,52. Cette solution propose aucune installation de type 1 et 2.615 de type 2. En particulier, la réserve et la capacité des batteries ($R \leq E_{bt} \leq C$) portent sur des variables déjà continues et restent imposées. Quand on relaxe le problème, $x_{btk}$ peut être fractionnaire. Quand un bus est branché sur une valeur fractionnaire, ceci équivaut à dire que plus d'un bus peut être branché pendant la même période de temps. 
 
-Les autres contraintes ne changent pas. En particulier, la réserve et la capacité des batteries ($R \leq E_{bt} \leq C$) portent sur des variables déjà continues et restent imposées. Quand on relaxe le problème, $x_{btk}$ peut être fractionnaire. Quand un bus est branché sur un valeur fractionaire, ceci est équivant à dire que plus d'un bus peut être branché au pendant une période de temps. 
-
-En effet la solution du problème relaxé est une très bonne approximation du problème car elle ne prend qu'en comtpe la puissance totale des chargeurs en ignorant le fait qu'un chargeur ne peut que être pris par un bus pendant une période. 
+\medskip
+En effet, la solution du problème relaxé est une très bonne approximation du problème, car elle ne prend en compte que la puissance totale des chargeurs en ignorant le fait qu'un chargeur ne peut être pris par un bus que pendant une période. 
 
 \subsection*{Question 2.4}
 \subsubsection*{a)}
@@ -596,6 +596,10 @@ Chaque séjour où le bus recharge compte pour au moins un branchement. Le nombr
   \end{tabular}
 \end{table}
 
+Clairement, le modèle de la partie 2.4 est plus dificile à résoudre pour les deux solveurs en quéstion. Prendre en compte les branchements impose des difficultés. Premièrement, le modèle est plus grand car on ajoute la variable $y_{btk}$. Deuxièment, $y_{btk}$ dépend de $x_{btk}$ et de $x_{b,t-1,k}$. Ceci implique que durant la résolution du problème, le solveur doit choisir une série de période est ne les traite plus de façon isolées. 
+
+
+\newpage
 
 \section*{Question 3 -- Sessions de recharge (programmation par contraintes)}
 
