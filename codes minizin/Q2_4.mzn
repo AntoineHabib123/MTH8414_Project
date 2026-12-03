@@ -72,7 +72,8 @@ constraint forall(b in BUSES, t in 2..nPeriods, type_borne in TYPES)(branchement
 var float: cost = sum(b in BUSES, t in PERIODS)(price[t] * p[b, t]/periodsPerHour)/100;
 
 %Puissance de pointe du réseau
-var float: p_pointe = max([sum(b in BUSES)(p[b,t]) | t in PERIODS]);
+var 0.0..int2float(gridLimit): p_pointe;
+constraint forall(t in PERIODS)(sum(b in BUSES)(p[b,t]) <= p_pointe);
 var float: prime = demandCharge * p_pointe / 100.0;
 var float: cout_chargeurs = sum(type_borne in TYPES)(chargerCost[type_borne] * nbChargeurs[type_borne]) / 100.0;
 

@@ -5,9 +5,10 @@
 \usepackage{amssymb}
 \usepackage[table]{xcolor}
 \usepackage{float}
+\usepackage{booktabs}
 \usepackage{tikz}
 \usepackage[margin=1in]{geometry}
-
+\usepackage{framed}
 
 \title{Projet, MTH8414}
 \author{Antoine Habib, Isaac Valin et Kinan Toutoungy}
@@ -20,14 +21,32 @@
 
 \subsection*{1.1}
 % Décrire les décisions
+\paragraph{Décisions}
+Pour chaque bus et chaque période de 30~minutes de la journée, le gestionnaire du dépôt décide :
 \begin{itemize}
-  \item Une seule famille de variables de décision, $p_{bt}$, prend en compte deux décisions à la fois :
-  \begin{itemize}
-    \item décider si le bus $b$ recharge pendant la période $t$ ($p_{bt} > 0$) ou non ($p_{bt} = 0$) ;
-    \item décider la puissance de recharge du bus $b$ pendant la période $t$.
-  \end{itemize}
-  \item Les niveaux de batterie $E_{bt}$ sont des variables auxiliaires : ils découlent des décisions de recharge et de l'horaire des bus.
+  \item si le bus se recharge ou non pendant cette période ;
+  \item à quelle puissance (entre 0 et 150~kW).
 \end{itemize}
+\begin{framed}
+  \textbf{Remarque (lien avec la modélisation)}: Dans le modèle de la question 1.2, une seule famille de variables, $p_{bt}$, traduit les deux décisions à la fois :
+  \begin{itemize}
+    \item si le bus $b$ recharge pendant la période $t$ ($p_{bt} > 0$) ou non ($p_{bt} = 0$) ;
+    \item à quelle puissance il recharge.
+  \end{itemize}
+Les niveaux de batterie $E_{bt}$, eux, sont des variables auxiliaires : ils découlent des décisions de recharge et de l'horaire des bus.
+\end{framed}
+
+\paragraph{Contraintes d'un plan de recharge}
+\begin{itemize}
+  \item Chaque bus commence la journée avec une batterie pleine et doit la terminer avec une batterie pleine (prêt pour le lendemain).
+  \item Un bus ne peut se recharger que lorsqu'il est au dépôt (jamais pendant un voyage).
+  \item La batterie se décharge sur la route et se recharge au dépôt.
+  \item La batterie ne doit jamais descendre sous la réserve minimale de sécurité, et ne peut pas dépasser sa capacité.
+  \item La recharge d'un bus ne peut pas dépasser la puissance maximale de son chargeur (150~kW).
+  \item En tout temps, la puissance totale des recharges ne peut pas dépasser la limite du réseau du dépôt.
+\end{itemize}
+\paragraph{Objectif}
+Parmi les plans qui respectent ces règles, on cherche celui qui coûte le moins cher en énergie (sachant que le prix de l'électricité varie selon l'heure de la journée).
 
 \subsection*{1.2}
 \paragraph{Ensembles}
@@ -110,7 +129,7 @@ Le coût optimal de l'énergie est de 97{,}50~\$ (pointe de 250~kW, prime de 100
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.8\textwidth]{fig/1_3_batterie_bus1.png}
+  \includegraphics[width=0.8\textwidth]{Q1/1_3_batterie_bus1.png}
   \caption{Niveau de batterie du bus 1 au cours de la journée (\texttt{depot\_04}, 4 bus, $G = 250$~kW). La bande du haut indique, pour chaque période, si le bus est sur la route ou au dépôt.}
   \label{fig:bus1}
 \end{figure}
@@ -156,14 +175,14 @@ Le \textbf{coût optimal de l'énergie est de 301{,}05~\$}. La solution retourn�
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.8\textwidth]{fig/1_4_puissance_depot.png}
+  \includegraphics[width=0.8\textwidth]{Q1/1_4_puissance_depot.png}
   \caption{Puissance totale appelée par le dépôt à chaque période (\texttt{depot\_12}, 12 bus, $G = 600$~kW).}
   \label{fig:depot12}
 \end{figure}
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.8\textwidth]{fig/1_4_tarifs.png}
+  \includegraphics[width=0.8\textwidth]{Q1/1_4_tarifs.png}
   \caption{Tarif de l'électricité par période.}
   \label{fig:tarifs}
 \end{figure}
@@ -182,6 +201,7 @@ Le modèle minimise uniquement le coût de l'énergie : il repousse donc la rech
   \item \textbf{Limite du dépôt} $\sum_b p_{bt} \le G$ : active aux périodes 35 et 39 à 48 (600~kW). C'est la contrainte qui empêche de tout recharger à 6~cents et qui force l'achat d'énergie à 9~cents.
   \item \textbf{Batteries pleines à la fin de la journée} $E_{bT} = C$ : active pour tous les bus ; c'est elle qui impose l'essentiel de la recharge du soir.
   \item \textbf{Réserve minimale} $E_{bt} \ge R$ : active pour plusieurs bus à la fin de leur dernier voyage (par exemple le bus 1, à 90~kWh aux périodes 31 à 33). Le modèle ne recharge le jour que le minimum nécessaire pour respecter la réserve.
+  \item \textbf{Capacité des batteries} $E_{bt} \le C$ : active pour tous les bus en début de journée, avant leur premier voyage, et à la période 48, où chaque batterie finit pleine. Elle empêche aussi de « stocker » plus d'énergie à 6~cents la nuit : une fois la batterie pleine, le bus ne peut plus recharger.
   \item \textbf{Puissance maximale d'un chargeur} $p_{bt} \le P^{\max}$ : active pour certaines recharges à 150~kW (par exemple, la sortie du code minizinc nous montre que le bus 1 se recharge à 150 kW aux périodes 37 et 42 à 44).
   \item \textbf{Recharge interdite sur la route} et \textbf{bilan d'énergie} : actives à toutes les périodes concernées, puisque ce sont des égalités ou des contraintes qui fixent $p_{bt} = 0$.
 \end{itemize}
@@ -249,7 +269,7 @@ Sachant que $D > 0$ (tarif de pointe), l'objectif de minimisation force un $P^{\
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.8\textwidth]{fig/1_6_puissance_depot.png}
+  \includegraphics[width=0.8\textwidth]{Q1/1_6_puissance_depot.png}
   \caption{Puissance totale appelée par le dépôt avec la prime de puissance (\texttt{depot\_12}, 12 bus, $G = 600$~kW).}
   \label{fig:depot12_prime}
 \end{figure}
@@ -299,7 +319,7 @@ Le modèle de la question 1.2 (\texttt{Q1.2.mzn}) a été résolu avec HiGHS sur
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.8\textwidth]{fig/1_7a_cout_vs_limite.png}
+  \includegraphics[width=0.8\textwidth]{Q1/1_7a_cout_vs_limite.png}
   \caption{Coût optimal de l'énergie en fonction de la limite du réseau (\texttt{depot\_12}, 12 bus).}
   \label{fig:q17a}
 \end{figure}
@@ -328,45 +348,23 @@ La valeur marginale d'un kW supplémentaire de capacité est la valeur duale de 
 \end{itemize}
 
 \paragraph{(c)}
-\textbf{Programme linéaire utilisé.} On reprend le modèle de la question 1.2, mais la limite du réseau $G$ devient une variable $L \geq 0$ (kW), et on minimise cette variable (\texttt{Q1\_7c.mzn}) :
-\[ \min\ L \quad \text{s.c.} \quad \text{contraintes 1 à 4 de la question 1.2}, \qquad \sum_{b \in B} p_{bt} \leq L \quad \forall t \in \mathcal{T}. \]
-Le modèle reste linéaire, car $L$ apparaît seulement au premier degré. Sa valeur optimale $L^*$ est la plus petite limite réalisable :
+Pour trouver la plus petite limite du réseau, le modèle de la question 1.2 a été modifié (\texttt{Q1\_7c.mzn}) : la limite du réseau devient une variable $L \ge 0$, et l'objectif est maintenant de minimiser $L$. Le modèle reste linéaire. Il a été résolu avec HiGHS sur \texttt{depot\_12.dzn}.
+
+La valeur optimale de ce nouveau problème, c'est-à-dire la plus petite puissance maximale du dépôt qui permet de respecter toutes les contraintes de la question 1.2, est de $L \approx 279{,}55$~kW.
+
+\paragraph{Bus et moment responsables}
 \begin{itemize}
-  \item si $G \geq L^*$, le plan optimal de ce modèle tire au plus $L^* \leq G$ à chaque période, donc il est réalisable pour la question 1.2 ;
-  \item si $G < L^*$, un plan réalisable pour la question 1.2 serait aussi réalisable ici avec $L = G < L^*$, ce qui contredit l'optimalité de $L^*$.
+  \item \textbf{Moment :} dans la solution, la puissance du dépôt est égale à la limite :
+  \begin{itemize}
+    \item sur deux blocs, aux périodes 25 à 28 (16\,h à 18\,h) et 31 à 48 (19\,h à 4\,h) : les bus terminent leur dernier trajet et doivent tous être pleins à 4\,h. Comme une batterie ne dépasse jamais sa capacité, l'énergie des trajets de l'après-midi ne peut pas être stockée d'avance et doit être rechargée pendant ces périodes, où le réseau fonctionne déjà à pleine capacité. \textbf{Une limite plus basse n'est donc pas réalisable} ;
+    \item aux périodes 18 et 23, qui sont saturées dans cette solution mais isolées ; le blocage principal vient des deux blocs de l'après-midi et du soir.
+  \end{itemize}
+    \item \textbf{Bus :}
+  \begin{itemize}
+    \item de 16\,h à 18\,h, les bus 5, 6 et 7 : ce sont les seuls qui rechargent, et leur somme vaut exactement la limite minimale à chaque période ;
+    \item de 19\,h à 4\,h, les 12 bus rechargent après leur dernier trajet ; certains, comme le bus 12, rentrent tard dans la nuit.
+  \end{itemize}
 \end{itemize}
-
-\textbf{Résultat.} Avec HiGHS sur \texttt{depot\_12.dzn} :
-\[ L^* = \frac{3075}{11} \approx 279{,}55~\text{kW}. \]
-On l'a vérifié en fixant la limite : le problème de la question 1.2 est irréalisable à $G = 279{,}5$~kW, et réalisable à $G = 279{,}55$~kW. C'est bien en dessous de toutes les limites testées en (a), qui étaient donc toutes réalisables.
-
-\textbf{Bus et moment responsables.} Les valeurs duales de la contrainte $\sum_b p_{bt} \leq L$ sont non nulles (égales à $1/22$ en valeur absolue) sur 22 périodes, et nulles ailleurs :
-\[ S = \{25, \dots, 28\} \cup \{31, \dots, 48\}, \quad \text{soit 16\,h à 18\,h, puis 19\,h à 4\,h}. \]
-Ces 22 multiplicateurs valent $1/22$ et leur somme fait 1 : c'est la contrainte duale associée à $L$, dont le coefficient dans l'objectif vaut 1. En additionnant les 22 contraintes saturées, on obtient
-\[ \sum_{t \in S} \sum_{b \in B} \frac{p_{bt}}{h} \;\leq\; \frac{|S|}{h}\,L = 11\,L. \]
-À gauche, on trouve l'énergie (kWh) fournie pendant les périodes de $S$. À droite, on trouve ce que le réseau peut fournir pendant ces 11~heures. Or chaque bus doit recevoir pendant $S$ une quantité minimale d'énergie, imposée par son horaire : une batterie ne dépasse jamais 450~kWh, donc l'énergie d'un trajet de l'après-midi ne peut pas être stockée d'avance et doit être rechargée après le retour.
-
-\begin{table}[H]
-  \centering
-  \begin{tabular}{|l|*{12}{r|}r|}
-    \hline
-    \rowcolor{gray!15}
-    Bus & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & Total \\
-    \hline
-    kWh & 225 & 225 & 150 & 225 & 300 & 450 & 150 & 300 & 300 & 300 & 225 & 225 & 3075 \\
-    \hline
-  \end{tabular}
-  \caption{Énergie que chaque bus doit obligatoirement recevoir pendant les périodes de $S$ (\texttt{depot\_12}).}
-  \label{tab:q17c}
-\end{table}
-
-On en déduit $11\,L \geq 3075$, donc $L \geq 3075/11 \approx 279{,}55$~kW, ce qui est exactement $L^*$. Le goulot d'étranglement est donc \textbf{le retour du soir} : les 12 bus terminent leur dernier trajet entre 17\,h (bus 7) et 1\,h\,30 (bus 12), et tous doivent être pleins à 4\,h. Ils doivent récupérer au total 3075~kWh en 11~heures utiles. Les bus les plus contraignants sont :
-\begin{itemize}
-  \item \textbf{le bus 6}, qui doit recevoir toute son énergie de la journée (450~kWh) pendant $S$ : son court séjour de 16\,h à 18\,h (périodes 25 à 28) tombe entièrement dans $S$, et il repart aussitôt pour un trajet de 150~kWh ;
-  \item \textbf{le bus 5}, qui ne peut prendre que 150~kWh hors de $S$ (périodes 23 et 24, de 15\,h à 16\,h) avant son second trajet ;
-  \item \textbf{les bus 8, 9 et 10}, qui rentrent entre 19\,h et 21\,h (périodes 31 à 35) avec 300~kWh à récupérer.
-\end{itemize}
-Les périodes 29 et 30 (18\,h à 19\,h) ne font pas partie de $S$ : seul le bus 7 est alors au dépôt, et il ne peut tirer que 150~kW, moins que $L^*$. Il en profite pour récupérer 150 de ses 300~kWh.
 
 \section*{Question 2}
 
@@ -388,10 +386,10 @@ Les périodes 29 et 30 (18\,h à 19\,h) ne font pas partie de $S$ : seul le bus 
   \item $C$ (\texttt{capacity}) : capacité d'une batterie (kWh).
   \item $R$ (\texttt{reserve}) : niveau minimal d'une batterie en tout temps (kWh).
   \item $G$ (\texttt{gridLimit}) : puissance totale maximale que le dépôt peut tirer du réseau (kW).
-  \item $D$ (\texttt{demandCharge}) : prime de puissance
+  \item $D$ (\texttt{demandCharge}) : prime de puissance (cents par kW de la pointe de la journée).
   \item $P_k$ (\texttt{power}) : puissance d'un chargeur de type $k$ (kW), $\forall k \in K$.
-  \item $F_k$ (\texttt{chargerCost}) : coût quotidien d'un chargeur de type $k$, $\forall k \in K$.
-  \item $P^{\max} = \max_{k \in K} P_k$ (\texttt{maxPower}) : puissance du chargeur plus puisse qui remplace valeur fixe de la Q1. 
+  \item $F_k$ (\texttt{chargerCost}) : coût quotidien d'un chargeur de type $k$ (cents par jour), $\forall k \in K$.
+  \item $P^{\max} = \max_{k \in K} P_k$ (\texttt{maxPower}) : puissance du chargeur le plus puissant (remplace la valeur fixe de la Q1).
 \end{itemize}
 
 \paragraph{Variables}
@@ -425,15 +423,13 @@ On modifie la contrainte 3 et on rajoute les nouvelles contraintes 6 et 7.
 
   \item Puissance maximale du chargeur : un bus ne recharge que s'il est branché, et au plus à la puissance de son chargeur.
   \[ p_{bt} \leq \sum_{k \in K} P_k\, x_{btk} \qquad \forall b \in B,\ \forall t \in \mathcal{T} \]
+
+  \item Puissance de pointe (linéarisation, comme à la question 1.6) :
+  \[ \sum_{b \in B} p_{bt} \le P^{\text{pointe}} \qquad \forall t \in \mathcal{T} \]
 \end{enumerate}
 
 \paragraph{Fonction objectif}
-
-Soit:
-\[ P^{\text{pointe}} = \max_{t \in \mathcal{T}} \sum_{b \in B} p_{bt}. \]
-
-
-Alors l'objectif minimiser coût journalier total s'écrit comme :
+L'objectif de minimiser le coût journalier total s'écrit :
 \[ \min\ Z =
    \underbrace{\frac{1}{100} \sum_{b \in B} \sum_{t \in \mathcal{T}} \pi_t \, \frac{p_{bt}}{h}}_{\text{énergie}}
    + \underbrace{\frac{D \, P^{\text{pointe}}}{100}}_{\text{prime}}
@@ -444,7 +440,58 @@ Le modèle affiche séparément les trois termes de $Z$ (énergie, prime et char
 
 
 \subsection*{Question 2.2}
-La solution optimale obtenue en minzinc Zinc à partire du fichier \texttt{Q2\_2.mzn} tester sur \texttt{depot\_04}, indique que la société devrait installer uniquement 1 chargeur de type 2 (rapide). La solution nous rends des coũts de 120.4\$, 52.0\$ et 40.0\$ avec un total de 212.4\$. Dans la partie 1.6, la solution optimale indique une facture totale de 168.33\$ qui est composée entre les 115\$ associées à l'énergie, puis les 53.33\$ associées aux primes. Ces valeurs bornent inférieurement les valeurs optimales des solutions de la questions 2 car l'espace des solutions réalisables de quéstion 2 est contenu dans celle de Q1.6 par l'ajout des contraintes 6 et 7. Comme nous traitons un problème de minimisation, et les chargeurs ajoutent des coûts positifs, les solutions optimales de la question 2 ne peuvent pas être plus petites.  
+Le modèle a été implémenté en MiniZinc (\texttt{Q2\_2.mzn}) et résolu avec HiGHS sur \texttt{depot\_04.dzn}, puis sur l'instance de référence \texttt{depot\_12.dzn} (12 bus, $G = 600$~kW).
+
+\paragraph{Test sur \texttt{depot\_04}}
+La solution optimale obtenue en minzinc Zinc à partire du fichier \texttt{Q2\_2.mzn} tester sur \texttt{depot\_04}, indique que la société devrait installer uniquement 1 chargeur de type 2 (rapide). La solution nous rends des coũts de 120.96\$, 51.43\$ et 40.0\$ avec un total de 212.39\$. Dans la partie 1.6, la solution optimale indique une facture totale de 168.33\$ qui est composée entre les 115\$ associées à l'énergie, puis les 53.33\$ associées aux primes.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|r|r|r|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    Plan & Lents & Rapides & Énergie (\$) & Pointe (kW) & Prime (\$) & Chargeurs (\$) \\
+    \hline
+    Question 1.6 & -- & -- & 115{,}00 & 133{,}3 & 53{,}33 & -- \\
+    \hline
+    Question 2.2 & 0 & 1 & 120{,}96 & 128{,}6 & 51{,}43 & 40{,}00 \\
+    \hline
+  \end{tabular}
+  \caption{Comparaison des questions 1.6 et 2.2 (\texttt{depot\_04}).}
+  \label{tab:q22_04}
+\end{table}
+\begin{itemize}
+  \item \textbf{Énergie :} 120{,}96~\$, soit 5{,}96~\$ de plus qu'à la question 1.6.
+  \item \textbf{Prime :} 51{,}43~\$ (pointe de 128,6~kW), soit 1{,}90~\$ de moins qu'à la question 1.6.
+  \item \textbf{Énergie et prime ensemble :} $120{,}96 + 51{,}43 = 172{,}39~\$ \ge 168{,}33~\$$ (question 1.6).
+\end{itemize}
+
+\paragraph{Instance de référence}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|r|r|r|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    Plan & Lents & Rapides & Énergie (\$) & Pointe (kW) & Prime (\$) & Chargeurs (\$) \\
+    \hline
+    Question 1.6 & -- & -- & 332{,}27 & 391{,}9 & 156{,}75 & -- \\
+    \hline
+    Question 2.2 & 1 & 2 & 362{,}00 & 350{,}0 & 140{,}00 & 95{,}00 \\
+    \hline
+  \end{tabular}
+  \caption{Comparaison des questions 1.6 et 2.2 (\texttt{depot\_12}).}
+  \label{tab:q22}
+\end{table}
+
+La société devrait installer \textbf{1 chargeur lent et 2 chargeurs rapides}, pour une facture totale de \textbf{597{,}00~\$}.
+\begin{itemize}
+  \item \textbf{Énergie :} 362{,}00~\$, soit 29{,}73~\$ de plus qu'à la question 1.6. Avec seulement 3 chargeurs pour 12 bus, les recharges ne peuvent plus toutes avoir lieu aux heures les moins chères.
+  \item \textbf{Prime :} 140{,}00~\$ (pointe de 350~kW), soit 16{,}75~\$ de moins qu'à la question 1.6. Avec 1 chargeur lent (50~kW) et 2 rapides (150~kW), le dépôt ne peut jamais tirer plus de $50 + 2 \times 150 = 350$~kW.
+  \item \textbf{Énergie et prime ensemble :} $362{,}00 + 140{,}00 = 502{,}00~\$ \ge 489{,}02~\$$ (question 1.6).
+\end{itemize}
+
+\paragraph{Pourquoi la facture de la question 1.6 est une borne inférieure}
+Ces valeurs bornent inférieurement les valeurs optimales des solutions de la questions 2 car l'espace des solutions réalisables de quéstion 2 est contenu dans celle de Q1.6 par l'ajout des contraintes 6 et 7. Comme nous traitons un problème de minimisation, et les chargeurs ajoutent des coûts positifs, les solutions optimales de la question 2 ne peuvent pas être plus petites.  
 
 
 \subsection*{Question 2.3}
