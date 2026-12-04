@@ -630,43 +630,57 @@ Fichiers : \texttt{Q3\_2.mzn} (questions 3.1 à 3.3) et \texttt{Q3\_4.mzn}. Tout
 
 \paragraph{Données}
 \begin{itemize}
-  \item $S$ : séjours ; $K = \{1, 2\}$ : types de chargeurs (1 = lent, 2 = rapide) ; $T = 48$ périodes.
-  \item $a_s$ : première période du séjour $s$ ; $d_s$ : première période après le séjour ; $e_s$ : énergie à recharger (kWh).
-  \item $P_k$ : puissance d'un chargeur de type $k$ (kW) ; $F_k$ : coût journalier d'un chargeur de type $k$.
-  \item $h = 2$ : périodes par heure ; $D$ : prime de puissance par kW ; $G$ : limite du réseau (kW) ; $n_B$ : nombre de bus.
-  \item $\delta_{sk} = e_s\,h / P_k$ : durée (en périodes) de la session du séjour $s$ sur un chargeur de type $k$. À $P_k$~kW, le bus reçoit $P_k/h$~kWh par période, donc il faut $e_s/(P_k/h)$ périodes.
+  \item $S$ : ensemble des séjours 
+  \item $K = \{1, \dots, n_K\}$ : types de chargeurs (1 = lent, 2 = rapide)
+  \item $\mathcal{T} = \{1, \dots, T\}$ : périodes ($T = 48$).
+  \item $\text{arr}_s$ : première période du séjour $s$.
+  \item $\text{dép}_s$ : première période après le séjour 
+  \item $e_s$ : énergie à recharger pendant le séjour (kWh).
+  \item $P_k$ : puissance d'un chargeur de type $k$ (kW)
+  \item $F_k$ : coût quotidien d'un chargeur de type $k$ (cents par jour).
+  \item $h$ : nombre de périodes par heure ($h = 2$)
+  \item $D$ : prime de puissance (cents/kW)
+  \item $G$ : limite du réseau (kW)
+  \item $\beta$ : coût d'un branchement (cents) (partie 3.4)
+  \item $n_B$ : nombre de bus.
+    \item $\delta_{sk} = e_s h / P_k$ : durée (en périodes) de la session du séjour $s$ sur un chargeur de type $k$. À $P_k$~kW, le bus reçoit $P_k/h$~kWh par période, donc il faut $e_s/(P_k/h)$ périodes. Dans nos données, les quotients sont entiers. 
 \end{itemize}
 
-\paragraph{Variables de décision} (aucune variable binaire)
+\paragraph{Variables de décision (pas de variable binaire)}
 \begin{itemize}
   \item $k_s \in K$ : type de chargeur de la session du séjour $s$.
-  \item $t_s \in \{1, \dots, T\}$ : période de début de la session du séjour $s$.
-  \item $N_k \in \{0, \dots, n_B\}$ : nombre de chargeurs de type $k$ installés (au plus un bus par chargeur, donc $n_B$ suffit).
-  \item $P^{\max} \in \{0, \dots, G\}$ : puissance de pointe (kW). Son domaine impose la limite du réseau.
+  \item $t_s \in \mathcal{T}$ : période de début de la session du séjour $s$.
+  \item $N_k \in \{0, \dots, n_B\}$ : nombre de chargeurs de type $k$ installés.
+  \item $P^{\text{pointe}} \in \{0, \dots, G\}$ : puissance de pointe (kW). Son domaine impose la limite du réseau.
 \end{itemize}
-À partir du type choisi, on définit la durée $\Delta_s = \delta_{s,k_s}$ et la puissance $p_s = P_{k_s}$ de la session. Ce sont des contraintes \texttt{element} : un tableau de données indexé par une variable.
 
 \paragraph{Contraintes}
 \begin{enumerate}
+    \item La durée et puissance de la session sont définis en fonction du type de chargeur $k_s \in K$ choisi tel que: \[ \Delta_s = \delta_{s,k_s}, \qquad p_s = P_{k_s} \qquad \forall s \in S. \]. 
   \item La session se déroule pendant le séjour :
-  \[ t_s \geq a_s, \qquad t_s + \Delta_s \leq d_s \qquad \forall s \in S. \]
-  La session occupe les périodes $t_s, \dots, t_s + \Delta_s - 1$ à la puissance $p_s$, sans interruption. Elle fournit donc $\Delta_s\,p_s/h = e_s$~kWh.
-  \item Nombre de chargeurs de chaque type :
-  \[ \texttt{cumulative}\big(t,\ \Delta,\ ([k_s = k])_{s \in S},\ N_k\big) \qquad \forall k \in K, \]
-  où $[k_s = k]$ vaut 1 si la session $s$ utilise le type $k$ et 0 sinon.
-  \item Puissance totale :
-  \[ \texttt{cumulative}\big(t,\ \Delta,\ p,\ P^{\max}\big). \]
-\end{enumerate}
+  \[ t_s \geq \text{arr}_s, \qquad t_s + \Delta_s \leq \text{dép}_s \qquad \forall s \in S. \]
+  Une session inintérompue, occupe les périodes $t_s, \dots, t_s + \Delta_s - 1$ à la puissance $p_s$. Ainsi, $$\Delta_s\, p_s / h = e_s \quad \text{kWh}$$.
 
-\paragraph{Fonction objectif} (coût d'infrastructure)
-\[ \min\ \sum_{k \in K} F_k\, N_k + D\, P^{\max}. \]
-Les contraintes 2 et 3 imposent seulement $N_k \geq$ nombre de sessions simultanées de type $k$ et $P^{\max} \geq$ puissance totale à chaque période. Comme on minimise, $N_k$ et $P^{\max}$ prennent exactement ces maxima.
+  \item Nombre de chargeurs de chaque type :
+  \[ \texttt{cumulative}\Big(t,\ \Delta,\ \big([k_s = k]\big)_{s \in S},\ N_k\Big) \qquad \forall k \in K, \]
+  Ici, $[k_s = k] = 1 $ si la session du séjour $s$ utilise un chargeur de type $k$. Autrement, vaut 0. 
+
+  \item Puissance totale du dépôt :
+  \[ \texttt{cumulative}\big(t,\ \Delta,\ p,\ P^{\text{pointe}}\big). \]
+\end{enumerate}
 
 \paragraph{Contraintes globales}
 \begin{itemize}
-  \item \texttt{element} ($x = A[i]$ avec $i$ variable) : relie le type choisi $k_s$ à la durée et à la puissance de la session. Elle remplace les binaires « la session $s$ utilise le type $k$ » d'un modèle PLNE.
-  \item \texttt{cumulative}$(t, \Delta, r, C)$ : à chaque période $\tau$, la somme des hauteurs $r_s$ des tâches en cours ($t_s \leq \tau < t_s + \Delta_s$) est au plus $C$. Avec la hauteur $[k_s = k]$, elle compte les sessions en cours sur le type $k$ ; avec la hauteur $p_s$, elle donne la puissance totale.
+  \item \texttt{element} : Qui relie une variable à une données par indexation en fonction de la valeur d'une variable elle même. Les contraintes dans 1 sont des contraintes element. 
+  \item \texttt{cumulative} : La totalitée des ressources utilisées (à chaque période) par les sessions en concernées, doit respecter la cpacité. Elle est présente dans les contraintes 3 et 4. 
 \end{itemize}
+
+\paragraph{Fonction objectif}
+\[ \min\ z = \frac{1}{100}\Big(\sum_{k \in K} F_k\, N_k + D\, P^{\text{pointe}}\Big). \]
+Les contraintes 3 et 4 imposent que $N_k$ soit au moins le nombre de sessions simultanées sur le type $k$, et que $P^{\text{pointe}}$ soit au moins la puissance totale à chaque période. 
+
+
+
 
 \subsection*{3.2 Résolution}
 
