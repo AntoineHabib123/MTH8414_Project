@@ -818,28 +818,36 @@ Selon l'annonce, on donne la solution de la question 3.3 au lieu de celle de 3.5
 %Tableau
 \begin{table}[H]
   \centering
+  \begin{tabular}{|l|r|r|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    Question & 1.5 & 1.6 & 2.2 & 2.4 & 3.4 \\
+    \hline
+    Chargeurs lents & 0 & 0 & 1 & 1 & 0 \\
+    \hline
+    Chargeurs rapides & 12 & 12 & 2 & 2 & 2 \\
+    \hline
+    Puissance de pointe (kW) & 900 & 391{,}9 & 350 & 350 & 300 \\
+    \hline
+    Coût de l'énergie (\$) & 471{,}00 & 332{,}27 & 362{,}00 & 362{,}00 & 397{,}50 \\
+    \hline
+    Prime de puissance (\$) & 360{,}00 & 156{,}75 & 140{,}00 & 140{,}00 & 120{,}00 \\
+    \hline
+    Coût des chargeurs (\$) & 480{,}00 & 480{,}00 & 95{,}00 & 95{,}00 & 80{,}00 \\
+    \hline
+    Coût des branchements (\$) & -- & -- & -- & 57{,}00 & 57{,}00 \\
+    \hline
+    \textbf{Coût journalier total (\$)} & \textbf{1311{,}00} & \textbf{969{,}02} & \textbf{597{,}00} & \textbf{654{,}00} & \textbf{654{,}50} \\
+    \hline
+    Solveur & HiGHS & HiGHS & HiGHS & HiGHS & Gecode \\
+    \hline
+    Temps d'exécution & 0{,}3~s & 0{,}3~s & 2{,}3~s & 62~s & 120~s \\
+    \hline
+    Optimalité prouvée & oui & oui & oui & non & non \\
+    \hline
+  \end{tabular}
   \caption{Synthèse des plans obtenus sur l'instance de référence (\texttt{depot\_12.dzn}).}
   \label{tab:synthese}
-  \begin{tabular}{lccccc}
-    \toprule
-    Question                         & 1.5      & 1.6      & 2.2      & 2.4      & 3.4 \\
-    \midrule
-    Chargeurs lents                  & 0        & 0        & 1        & 1        & 0 \\
-    Chargeurs rapides                & 12       & 12       & 2        & 2        & 2 \\
-    Puissance de pointe (kW)         & 900      & 391.9  & 350      & 350      & 300 \\
-    \midrule
-    Coût de l'énergie (\$)           & 471.00 & 332.27 & 362.00 & 362.00 & 397.50 \\
-    Prime de puissance (\$)          & 360.00 & 156.75 & 140.00 & 140.00 & 120.00 \\
-    Coût des chargeurs (\$)          & 480.00 & 480.00 & 95.00  & 95.00  & 80.00 \\
-    Coût des branchements (\$)       & --       & --       & --       & 57.00  & 57.00 \\
-    \midrule
-    \textbf{Coût journalier total (\$)} & \textbf{1311.00} & \textbf{969.02} & \textbf{597.00} & \textbf{654.00} & \textbf{654.50} \\
-    \midrule
-    Solveur                          & HiGHS    & HiGHS    & HiGHS    & HiGHS    & Gecode \\
-    Temps d'exécution                & 0{,}3~s  & 0{,}3~s  & 2{,}3~s  & 62~s     & 120~s \\
-    Optimalité prouvée               & oui      & oui      & oui      & non      & non \\
-    \bottomrule
-  \end{tabular}
 \end{table}
 
 \subsection*{4.2}
@@ -848,23 +856,17 @@ Partie 1 est relaxation de la partie 2, comme l'est expliqué dans la question 2
 
 Également, la partie 2 est une relaxation de la 3. Une session de la partie 3 correspond à une solution de la partie 2. On branche un bus à un chargeeur choisi puis on recharge à pleine puissance en comptant un seul branchement. Dans la partie 2, on peu moduler la puissance, intérompre la recharge, changer de chargeur et répartir l'énergie entre séjours, contrairement à la 3 qui impose une seule session continue par séjour, à pleine puissance, avec un chargeur puis une énergie fixe. On pert donc en coûts.
 
-Pour comparer les modèles, on regarde le coût au sens de chaque objectif (sans imputer un chargeur rapide par bus à la partie~1, contrairement au tableau~a) :
-\[ 489.02\ (1.6) \;\leq\; 597.00\ (2.2) \;\leq\; 654.00\ (2.4) \;\leq\; 654.50\ (3.4). \]
+Pour comparer les modèles, on regarde le coût au sens de chaque objectif (sans imputer un chargeur rapide par bus à la partie~1, contrairement au tableau~\ref{tab:synthese}) :
+\[ 489{,}02\ (1.6) \;\leq\; 597{,}00\ (2.2) \;\leq\; 654{,}00\ (2.4) \;\leq\; 654{,}50\ (3.4). \]
 
 De la question~1.6 à la~2.2 ($+107{,}98$~\$), la société paie le partage réel des chargeurs et une énergie un peu plus chère, mais économise sur la prime. De la~2.2 à la~2.4, elle paie pour éviter de déplacer les bus toutes les 30~minutes, sans changer le parc de chargeurs. Enfin, de la~2.4 à la~3.4, elle paie un peu plus d'énergie, un peu moins d'infrastructure pour les sessions continues à pleine puissance.
 
 \subsection*{4.3}
-\subsubsection*{i}Recommendation pour le nombre de chargeurs à acheter pour les dix prochaines années:
-
-\medskip
-\noindent
+\subsubsection*{i) Recommendation pour le nombre de chargeurs à acheter pour les dix prochaines années}
 On passe à un programme stochastique à deux étapes qui nous demande d'acheter les chargeurs avant de connaître la demande journalière à l'avenir. On suggère se basé sur la modèle de la partie 2 (PLNE) puis le tester sur plusieurs journées avec demandes différentes. Par exemple, en fin de semaine, on en fonction des saisons. Le modèle de la partie 1 suppose que chaque bus à son propre chargeur donc ne prend pas de décision à se niveau. Comme nous avons expliqué dans la question 2, on sait que notre solution est proche de l'optimum, donc ce choix se justifie bien. La décision du nombre de chargeurs est peu affecté par la prise en compte des branchements comme indique le tableau.
 Limite : une journée déterministe ne représente pas dix ans (horaires, flotte et demande évoluent).
 
-\subsubsection*{ii} Recommendation de modèle pour horaire de recharge de la nuit lorsque certains bus sont en retard.
-
-\medskip
-\noindent
+\subsubsection*{ii) Recommendation de modèle pour horaire de recharge de la nuit lorsque certains bus sont en retard}
 En fonction du nombre de chargeur installé qui serait donc décidé par le modèle 2, nous suggèrons d'utiliser le modèle de la partie 3. Donc le modèle traiterait $N_k$ comme une donnée et donc optimiserait uniquement l'horaire de recharge de la nuit en question. La résolution est assez rapide donc peut se faire le soir même.
 Limite : on suppose que nous connaissons les retards dès 19\,h ; tout nouveau retard peut exiger de relancer le modèle.
 
