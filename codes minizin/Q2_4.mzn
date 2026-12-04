@@ -99,5 +99,18 @@ output
   , "Branchements ($)   : \(cout_branchements) (\(nbBranchements) branchements)\n"
 
   , "Facture totale ($) : \(facture_totale)\n"
+  
+  , "Puissance du dépôt (kW) : "
+  ]
+  ++ [ "\(sum(b in BUSES)(p[b,t])) " | t in PERIODS ] ++ [ "\n\n" ]
+  ++
+  [
+    "Bus \(b) - Énergie E[b,t] (kWh) : "
+    ++ concat([ "\(E[b,t]) " | t in 0..nPeriods ])
+    ++ "\n"
+    ++ "Bus \(b) - Puissance p[b,t] (kW) : "
+    ++ concat([ "\(p[b,t]) " | t in PERIODS ])
+    ++ "\n\n"
+    | b in BUSES
   ];
 

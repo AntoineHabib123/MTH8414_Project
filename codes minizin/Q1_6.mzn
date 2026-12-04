@@ -54,30 +54,22 @@ solve minimize facture_totale;
 
 
 output
-  ["GridLimit          : \(gridLimit)\n" 
-  ,"Energie ($)        : \(cost)\n"
-
+  [ "GridLimit          : \(gridLimit)\n"
+  , "Energie ($)        : \(cost)\n"
   , "Pointe (kW)        : \(p_pointe)\n"
-
   , "Prime ($)          : \(prime)\n"
-
   , "Facture totale ($) : \(facture_totale)\n"
-  
-  , "Énergie bus 1 (kWh) : "
- ] ++ [ "\(E[1, t]) " | t in 0..nPeriods ] ++ [ "\n"
- 
-  , "Puissance de recharge du bus 1 (kWh) : "
- ] ++ [ "\(p[1, t]) " | t in PERIODS ] ++ [ "\n"
- 
-   , "Énergie bus 2 (kWh) : "
- ] ++ [ "\(E[2, t]) " | t in 0..nPeriods ] ++ [ "\n"
- 
-  , "Puissance de recharge du bus 2 (kWh) : "
- ] ++ [ "\(p[2, t]) " | t in PERIODS ] ++ [ "\n"
-    
-    
-, "Puissance du dépôt (kW) : "
-] ++ [ "\(sum(b in BUSES)(p[b, t])) " | t in PERIODS ] ++ [
-  "\n"
-];
+  , "Puissance du dépôt (kW) : "
+  ]
+  ++ [ "\(sum(b in BUSES)(p[b,t])) " | t in PERIODS ] ++ [ "\n\n" ]
+  ++
+  [
+    "Bus \(b) - Énergie E[b,t] (kWh) : "
+    ++ concat([ "\(E[b,t]) " | t in 0..nPeriods ])
+    ++ "\n"
+    ++ "Bus \(b) - Puissance p[b,t] (kW) : "
+    ++ concat([ "\(p[b,t]) " | t in PERIODS ])
+    ++ "\n\n"
+    | b in BUSES
+  ];
 

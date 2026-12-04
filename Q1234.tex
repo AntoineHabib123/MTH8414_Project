@@ -9,6 +9,7 @@
 \usepackage{tikz}
 \usepackage[margin=1in]{geometry}
 \usepackage{framed}
+\usepackage{longtable}
 
 \title{Projet, MTH8414}
 \author{Antoine Habib (2473053), Isaac Valin (2221863) et Kinan Toutoungy (1904736)}
@@ -366,6 +367,8 @@ La valeur optimale de ce nouveau problème, c'est-à-dire la plus petite puissan
   \end{itemize}
 \end{itemize}
 
+\newpage
+
 \section*{Question 2}
 
 \subsection*{Question 2.1}
@@ -559,8 +562,23 @@ On ajoute le coût des branchements à la facture de la question précédente, e
 
 
 \subsubsection*{b)}
-On résout \texttt{depot\_12.dzn} avec HiGHS 1.9.0. Après 62~s de résolution et 2643 nœuds explorés, le solveur retourne une solution de valeur $Z = 654.00$\,\$, avec 19 opérations de branchement. Une meilleure borne de 647.33\,\$, soit un écart de $1.02$\,\%. L'optimalité n'est donc pas prouvée et la borne garantit qu'aucune solution ne coûte moins de 647.33\,\$. Différence avec le plan de 2.2 est telle que la facture augmente seulement du coût des branchements ($19 \times 3$~\$). Les chargeurs restent les mêmes : 1 lent et 2 rapides, mais en 2.2, rien n'empêchait un bus de changer de chargeur ou de se rebrancher plusieurs fois pendant un même séjour.
+On résout \texttt{depot\_12.dzn} avec HiGHS 1.9.0. Après 62~s de résolution et 2643 nœuds explorés, le solveur retourne une solution de valeur $Z = 654.00$\,\$, avec 19 opérations de branchement. Une meilleure borne de 647.33\,\$, soit un écart de $1.02$\,\%. L'optimalité n'est donc pas prouvée et la borne garantit qu'aucune solution ne coûte moins de 647.33\,\$. 
 
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|r|r|r|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    Solveur & Ch. lents & Ch. rapides & Branchements & Facture totale (\$) & Borne (\$) & Opt. \\
+    \hline
+    HiGHS & 1 & 2 & 19 & 654{,}00 & 647{,}33 & non \\
+    \hline
+  \end{tabular}
+  \caption{Résultats de la question 2.4 sur \texttt{depot\_12} (62~s, 2643 nœuds).}
+  \label{tab:q24}
+\end{table}
+
+Différence avec le plan de 2.2 est telle que la facture augmente seulement du coût des branchements ($19 \times 3$~\$). Les chargeurs restent les mêmes : 1 lent et 2 rapides, mais en 2.2, rien n'empêchait un bus de changer de chargeur ou de se rebrancher plusieurs fois pendant un même séjour.
 
 \subsubsection*{c)}
 Chaque séjour où le bus recharge compte pour au moins un branchement. Le nombre de branchements et donc uniquement inférieure au nombre de séjours si un bus ne recharge pas pendant une des jours.
@@ -574,7 +592,7 @@ Les modèles des questions 2.2 (\texttt{Q2\_2.mzn}) et 2.4 (\texttt{Q2\_4.mzn}) 
 
 \begin{table}[H]
   \caption{Comparaison des deux modèles de la question 2.2}
-  \label{tab:resultats-q24}
+  \label{tab:resultats-q25-22}
   \begin{tabular}{lcc}
     \toprule
     & \modeleA & \modeleB \\
@@ -595,7 +613,7 @@ Les modèles des questions 2.2 (\texttt{Q2\_2.mzn}) et 2.4 (\texttt{Q2\_4.mzn}) 
 
 \begin{table}[H]
   \caption{Comparaison des deux modèles de la question 2.4}
-  \label{tab:resultats-q24}
+  \label{tab:resultats-q25-24}
   \begin{tabular}{lcc}
     \toprule
     & \modeleA & \modeleB \\
@@ -609,7 +627,6 @@ Les modèles des questions 2.2 (\texttt{Q2\_2.mzn}) et 2.4 (\texttt{Q2\_4.mzn}) 
     Prime de puissance (\$)         & 360.00 & 288.0 \\
     Chargeurs (\$)                  & 240.0  & 320.0 \\
     Branchements (\$)               & 144.00  &  147.0 \\
-    Chargeurs (\$)                  & 240.0  & 240.0 \\
     Facture totale (\$)    & 1602.75 &  1801.25\\
     \midrule
     Run-time (seconds) & 120 (not converged) & 120 (not converged) \\
@@ -729,13 +746,13 @@ Les deux solveurs trouvent 2 chargeurs rapides (80~\$) et une prime de $0{,}40 \
 
 Le plan par sessions a un chargeur lent de moins et une pointe plus basse de 50~kW : son infrastructure coûte 200~\$ au lieu de 235~\$.
 
-\paragraph{Le paradoxe apparent}
-Un plan par sessions est un cas particulier d'un plan de la partie 2, donc pour un même objectif, la partie 2 ne peut pas coûter plus cher. Mais les objectifs ne sont pas les mêmes : la question 2.2 minimise l'infrastructure \emph{et} l'énergie, alors que la question 3.2 minimise seulement l'infrastructure. En 2.2, le solveur paie 35~\$ de plus en infrastructure pour recharger davantage aux heures à 6 et 9~cents, ce qui économise 46~\$ d'énergie. Avec l'objectif de la question 2.2, notre plan coûterait $200 + 408 = 608 \geq 597$~\$.
+\paragraph{Paradoxe}
+Un plan fondé sur des sessions est un cas particulier d'un plan de la partie 2, donc plus contraint, et pourtant son infrastructure est moins chère. C'est parce que les objectifs ne sont pas les mêmes : la question 2.2 minimise l'infrastructure \emph{et} l'énergie, alors que la question 3.2 minimise seulement l'infrastructure. En 2.2, le solveur paie plus en infrastructure pour recharger davantage aux heures à 6 et 9~cents, ce qui économise d'avantage d'énergie.
 
 \paragraph{Coût de l'énergie}
 Chaque période d'une session fournit $p_s/h$~kWh au prix $\pi_u$ (cents/kWh) de la période $u$. Le coût de l'énergie est donc
 \[ \frac{1}{100} \sum_{s \in S} \frac{p_s}{h} \sum_{u = t_s}^{t_s + \Delta_s - 1} \pi_u = 408{,}00~\$ \]
-(détail par session en annexe).
+(détails en annexe).
 
 \subsection*{3.4}
 \paragraph{a)}
@@ -763,48 +780,10 @@ Le tableau~\ref{tab:q34} donne les meilleures solutions de \texttt{Q3\_4.mzn} su
   \label{tab:q34}
 \end{table}
 
-La meilleure solution est celle de Gecode (654{,}50~\$) : elle garde l'infrastructure de la question 3.2 et réduit l'énergie de 408{,}00 à 397{,}50~\$. Chuffed paie encore une prime sur 417~kW, alors que ses sessions n'appellent jamais plus de 350~kW.
+La meilleure solution est celle de Gecode (654{,}50~\$) : elle garde l'infrastructure de la question 3.2 et réduit l'énergie de 408{,}00 à 397{,}50~\$. Chuffed paie encore une prime sur 417~kW.
 
 Contrairement à la question 3.2, aucun solveur ne prouve l'optimum. En 3.2, l'objectif ne dépend que de trois variables : une fois 200~\$ trouvé, il reste peu de combinaisons à éliminer. Ici, il dépend aussi du début des 19 sessions. La borne obtenue par propagation place chaque session à son moment le moins cher, comme si elle était seule, sans tenir compte des chargeurs ni de la pointe. Elle est donc faible, et le solveur doit essayer un très grand nombre de débuts.
 
-\newpage
-\section*{Annexe -- Solution complète de la question 3.3 (\texttt{depot\_12})}
-
-Selon l'annonce, on donne la solution de la question 3.3 au lieu de celle de 3.5 : la solution de Chuffed de la question 3.2, celle du diagramme de Gantt. Elle utilise 2 chargeurs rapides (80~\$) et une pointe de 300~kW (prime de 120~\$). L'énergie coûte 408{,}00~\$ et les 19 branchements 57~\$, pour un total de 665{,}00~\$. La période 1 commence à 04:00.
-
-\begin{table}[H]
-  \centering
-  \begin{tabular}{|r|r|l|c|c|r|r|r|}
-    \hline
-    \rowcolor{gray!15}
-    Bus & Séjour & Chargeur & Début & Fin & Périodes & Énergie (kWh) & Coût (\$) \\
-    \hline
-    1 & 1 & rapide & 13:30 & 14:30 & 20--21 & 150 & 13{,}50 \\
-    1 & 2 & rapide & 21:00 & 22:30 & 35--37 & 225 & 20{,}25 \\
-    2 & 3 & rapide & 13:30 & 15:00 & 20--22 & 225 & 20{,}25 \\
-    2 & 4 & rapide & 21:00 & 22:30 & 35--37 & 225 & 20{,}25 \\
-    3 & 5 & rapide & 14:30 & 16:00 & 22--24 & 225 & 20{,}25 \\
-    3 & 6 & rapide & 20:00 & 21:00 & 33--34 & 150 & 13{,}50 \\
-    4 & 7 & rapide & 12:30 & 13:30 & 18--19 & 150 & 13{,}50 \\
-    4 & 8 & rapide & 19:30 & 21:00 & 32--34 & 225 & 25{,}50 \\
-    5 & 9 & rapide & 15:00 & 17:00 & 23--26 & 300 & 37{,}50 \\
-    5 & 10 & rapide & 03:00 & 04:00 & 47--48 & 150 & 9{,}00 \\
-    6 & 11 & rapide & 16:00 & 18:00 & 25--28 & 300 & 48{,}00 \\
-    6 & 12 & rapide & 00:30 & 01:30 & 42--43 & 150 & 9{,}00 \\
-    7 & 13 & rapide & 18:00 & 20:00 & 29--32 & 300 & 48{,}00 \\
-    8 & 14 & rapide & 00:30 & 02:30 & 42--45 & 300 & 18{,}00 \\
-    9 & 15 & rapide & 22:30 & 00:30 & 38--41 & 300 & 20{,}25 \\
-    10 & 16 & rapide & 22:30 & 00:30 & 38--41 & 300 & 20{,}25 \\
-    11 & 17 & rapide & 02:30 & 04:00 & 46--48 & 225 & 13{,}50 \\
-    12 & 18 & rapide & 17:00 & 18:00 & 27--28 & 150 & 24{,}00 \\
-    12 & 19 & rapide & 01:30 & 03:00 & 44--46 & 225 & 13{,}50 \\
-    \hline
-    \multicolumn{7}{|r|}{Total énergie} & 408{,}00 \\
-    \hline
-  \end{tabular}
-  \caption{Sessions de recharge de la solution de la question 3.3.}
-  \label{tab:annexe3}
-\end{table}
 
 \section*{Question 4}
 \subsection*{4.1}
@@ -873,5 +852,176 @@ La première équation est le bilan d'énergie de la batterie, comme pour les bu
 Chaque branchement demande un employé pendant quelques minutes. La nuit, un seul employé peut être en poste, et deux bus ne peuvent donc pas être branchés au même moment. On modélise chaque branchement comme une courte tâche d'une période qui commence au début de la session, et on limite le nombre de branchements simultanés au nombre d'employés $W$ :
 \[ \texttt{cumulative}\big(\texttt{debut},\ [1,\dots,1],\ [1,\dots,1],\ W\big). \]
 Les arguments sont, dans l'ordre : le début de la session de chaque séjour (variable déjà présente dans \texttt{Q3\_2.mzn}), la durée de chaque branchement (1 période), la ressource consommée par chaque branchement (1 employé) et la capacité (le nombre d'employés). Si le nombre d'employés varie selon l'heure, on ajoute une tâche fictive qui occupe les employés absents. Le modèle de la partie 3 est le plus naturel, puisque chaque session y est déjà une tâche avec un début et une durée, et que la contrainte globale \texttt{cumulative} y est déjà utilisée pour les chargeurs. Dans les parties 1 et 2, il faudrait d'abord ajouter des variables binaires pour repérer le début de chaque recharge, comme à la question 2.4.
+
+\newpage
+\section*{Annexe -- Solution complète (\texttt{depot\_12})}
+
+\subsection*{Question 1.6 }
+
+\begingroup\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|r|r|c|c|c|r|r|r|}
+\hline
+\rowcolor{gray!15} Bus & Séance & Début & Fin & Périodes & Puissance (kW) & Énergie (kWh) & Coût énergie (\$) \\
+\hline
+\endfirsthead
+\hline
+\rowcolor{gray!15} Bus & Séance & Début & Fin & Périodes & Puissance (kW) & Énergie (kWh) & Coût énergie (\$) \\
+\hline
+\endhead
+1 & 1 & 13:30 & 14:00 & 20--20 & 150{,}00 & 75{,}00 & 6{,}75 \\
+1 & 2 & 14:30 & 15:00 & 22--22 & 150{,}00 & 75{,}00 & 6{,}75 \\
+1 & 3 & 20:00 & 20:30 & 33--33 & 150{,}00 & 75{,}00 & 6{,}75 \\
+1 & 4 & 20:30 & 21:00 & 34--34 & 24{,}38 & 12{,}19 & 1{,}10 \\
+1 & 5 & 21:00 & 21:30 & 35--35 & 91{,}88 & 45{,}94 & 4{,}13 \\
+1 & 6 & 23:30 & 00:00 & 40--40 & 150{,}00 & 75{,}00 & 4{,}50 \\
+1 & 7 & 02:30 & 03:00 & 46--46 & 33{,}75 & 16{,}88 & 1{,}01 \\
+2 & 1 & 12:00 & 12:30 & 17--17 & 150{,}00 & 75{,}00 & 6{,}75 \\
+2 & 2 & 13:00 & 13:30 & 19--19 & 150{,}00 & 75{,}00 & 6{,}75 \\
+2 & 3 & 14:00 & 14:30 & 21--21 & 150{,}00 & 75{,}00 & 6{,}75 \\
+2 & 4 & 20:30 & 21:00 & 34--34 & 67{,}50 & 33{,}75 & 3{,}04 \\
+2 & 5 & 22:00 & 23:00 & 37--38 & 91{,}88 & 91{,}88 & 8{,}27 \\
+2 & 6 & 23:30 & 00:00 & 40--40 & 150{,}00 & 75{,}00 & 4{,}50 \\
+2 & 7 & 01:30 & 02:00 & 44--44 & 48{,}75 & 24{,}38 & 1{,}46 \\
+3 & 1 & 10:30 & 11:00 & 14--14 & 150{,}00 & 75{,}00 & 6{,}75 \\
+3 & 2 & 12:30 & 13:00 & 18--18 & 150{,}00 & 75{,}00 & 6{,}75 \\
+3 & 3 & 15:30 & 16:00 & 24--24 & 150{,}00 & 75{,}00 & 6{,}75 \\
+3 & 4 & 20:00 & 20:30 & 33--33 & 91{,}88 & 45{,}94 & 4{,}13 \\
+3 & 5 & 20:30 & 21:00 & 34--34 & 150{,}00 & 75{,}00 & 6{,}75 \\
+3 & 6 & 00:00 & 00:30 & 41--41 & 58{,}13 & 29{,}07 & 1{,}74 \\
+4 & 1 & 11:00 & 11:30 & 15--15 & 150{,}00 & 75{,}00 & 6{,}75 \\
+4 & 2 & 13:00 & 13:30 & 19--19 & 150{,}00 & 75{,}00 & 6{,}75 \\
+4 & 3 & 21:30 & 22:00 & 36--36 & 150{,}00 & 75{,}00 & 6{,}75 \\
+4 & 4 & 00:30 & 01:00 & 42--42 & 150{,}00 & 75{,}00 & 4{,}50 \\
+4 & 5 & 03:00 & 03:30 & 47--47 & 150{,}00 & 75{,}00 & 4{,}50 \\
+5 & 1 & 15:00 & 16:00 & 23--24 & 150{,}00 & 150{,}00 & 13{,}50 \\
+5 & 2 & 23:00 & 23:30 & 39--39 & 15{,}00 & 7{,}50 & 0{,}45 \\
+5 & 3 & 23:30 & 00:00 & 40--40 & 91{,}88 & 45{,}94 & 2{,}76 \\
+5 & 4 & 00:00 & 00:30 & 41--41 & 150{,}00 & 75{,}00 & 4{,}50 \\
+5 & 5 & 01:00 & 01:30 & 43--43 & 150{,}00 & 75{,}00 & 4{,}50 \\
+5 & 6 & 01:30 & 02:00 & 44--44 & 43{,}13 & 21{,}57 & 1{,}29 \\
+5 & 7 & 02:00 & 02:30 & 45--45 & 150{,}00 & 75{,}00 & 4{,}50 \\
+6 & 1 & 17:00 & 17:30 & 27--27 & 30{,}00 & 15{,}00 & 2{,}40 \\
+6 & 2 & 17:30 & 18:00 & 28--28 & 150{,}00 & 75{,}00 & 12{,}00 \\
+6 & 3 & 00:00 & 00:30 & 41--41 & 150{,}00 & 75{,}00 & 4{,}50 \\
+6 & 4 & 02:00 & 02:30 & 45--45 & 120{,}00 & 60{,}00 & 3{,}60 \\
+6 & 5 & 02:30 & 04:00 & 46--48 & 150{,}00 & 225{,}00 & 13{,}50 \\
+7 & 1 & 20:30 & 21:00 & 34--34 & 150{,}00 & 75{,}00 & 6{,}75 \\
+7 & 2 & 22:00 & 22:30 & 37--37 & 150{,}00 & 75{,}00 & 6{,}75 \\
+7 & 3 & 23:00 & 23:30 & 39--39 & 24{,}38 & 12{,}19 & 0{,}73 \\
+7 & 4 & 00:00 & 00:30 & 41--41 & 33{,}75 & 16{,}88 & 1{,}01 \\
+7 & 5 & 00:30 & 01:00 & 42--42 & 91{,}88 & 45{,}94 & 2{,}76 \\
+7 & 6 & 01:00 & 01:30 & 43--43 & 150{,}00 & 75{,}00 & 4{,}50 \\
+8 & 1 & 20:00 & 20:30 & 33--33 & 150{,}00 & 75{,}00 & 6{,}75 \\
+8 & 2 & 23:00 & 23:30 & 39--39 & 150{,}00 & 75{,}00 & 4{,}50 \\
+8 & 3 & 00:30 & 01:00 & 42--42 & 150{,}00 & 75{,}00 & 4{,}50 \\
+8 & 4 & 03:30 & 04:00 & 48--48 & 150{,}00 & 75{,}00 & 4{,}50 \\
+9 & 1 & 21:00 & 21:30 & 35--35 & 150{,}00 & 75{,}00 & 6{,}75 \\
+9 & 2 & 22:30 & 23:00 & 38--38 & 150{,}00 & 75{,}00 & 6{,}75 \\
+9 & 3 & 23:00 & 23:30 & 39--39 & 52{,}50 & 26{,}25 & 1{,}57 \\
+9 & 4 & 01:00 & 01:30 & 43--43 & 91{,}88 & 45{,}94 & 2{,}76 \\
+9 & 5 & 01:30 & 02:00 & 44--44 & 150{,}00 & 75{,}00 & 4{,}50 \\
+9 & 6 & 03:30 & 04:00 & 48--48 & 5{,}63 & 2{,}81 & 0{,}17 \\
+10 & 1 & 21:00 & 21:30 & 35--35 & 150{,}00 & 75{,}00 & 6{,}75 \\
+10 & 2 & 21:30 & 22:00 & 36--36 & 91{,}88 & 45{,}94 & 4{,}13 \\
+10 & 3 & 22:00 & 23:00 & 37--38 & 150{,}00 & 150{,}00 & 13{,}50 \\
+10 & 4 & 03:30 & 04:00 & 48--48 & 58{,}13 & 29{,}07 & 1{,}74 \\
+11 & 1 & 21:30 & 22:00 & 36--36 & 150{,}00 & 75{,}00 & 6{,}75 \\
+11 & 2 & 23:00 & 23:30 & 39--39 & 150{,}00 & 75{,}00 & 4{,}50 \\
+11 & 3 & 02:30 & 03:00 & 46--46 & 58{,}13 & 29{,}07 & 1{,}74 \\
+11 & 4 & 03:00 & 03:30 & 47--47 & 91{,}88 & 45{,}94 & 2{,}76 \\
+12 & 1 & 11:30 & 12:00 & 16--16 & 150{,}00 & 75{,}00 & 6{,}75 \\
+12 & 2 & 14:00 & 14:30 & 21--21 & 150{,}00 & 75{,}00 & 6{,}75 \\
+12 & 3 & 01:30 & 02:00 & 44--44 & 150{,}00 & 75{,}00 & 4{,}50 \\
+12 & 4 & 02:00 & 02:30 & 45--45 & 121{,}88 & 60{,}94 & 3{,}66 \\
+12 & 5 & 02:30 & 03:00 & 46--46 & 150{,}00 & 75{,}00 & 4{,}50 \\
+12 & 6 & 03:30 & 04:00 & 48--48 & 28{,}13 & 14{,}06 & 0{,}84 \\
+\hline
+\multicolumn{6}{|r|}{Total} & 4275{,}00 & 332{,}27 \\
+\hline
+\caption{Sessions de recharge de la solution de la question 1.6.}\label{tab:annexe16_sessions}
+\end{longtable}
+\endgroup
+
+\subsection*{Question 2.4}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|r|r|r|c|c|c|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    Bus & Branchement & Séance & Début & Fin & Périodes & P (kW) & Énergie (kWh) & Coût énergie (\$) \\
+    \hline
+    1 & 1 & 1 & 14:00 & 15:00 & 21--22 & 150{,}00 & 150{,}00 & 13{,}50 \\
+    1 & 2 & 2 & 01:00 & 02:30 & 43--45 & 150{,}00 & 225{,}00 & 13{,}50 \\
+    2 & 3 & 1 & 10:30 & 12:00 & 14--16 & 150{,}00 & 225{,}00 & 20{,}25 \\
+    2 & 4 & 2 & 20:00 & 21:30 & 33--35 & 150{,}00 & 225{,}00 & 20{,}25 \\
+    3 & 5 & 1 & 12:00 & 13:30 & 17--19 & 150{,}00 & 225{,}00 & 20{,}25 \\
+    3 & 6 & 2 & 21:30 & 22:30 & 36--37 & 150{,}00 & 150{,}00 & 13{,}50 \\
+    4 & 7 & 1 & 09:30 & 10:30 & 12--13 & 150{,}00 & 150{,}00 & 13{,}50 \\
+    4 & 8 & 2 & 20:00 & 21:30 & 33--35 & 150{,}00 & 225{,}00 & 20{,}25 \\
+    5 & 9 & 1 & 15:00 & 16:00 & 23--24 & 150{,}00 & 150{,}00 & 13{,}50 \\
+    5 & 9 & 2 & 16:00 & 16:30 & 25--25 & 50{,}00 & 25{,}00 & 4{,}00 \\
+    5 & 9 & 3 & 16:30 & 17:00 & 26--26 & 150{,}00 & 75{,}00 & 12{,}00 \\
+    5 & 10 & 4 & 00:00 & 04:00 & 41--48 & 50{,}00 & 200{,}00 & 12{,}00 \\
+    6 & 11 & 1 & 16:00 & 17:00 & 25--26 & 150{,}00 & 150{,}00 & 24{,}00 \\
+    6 & 11 & 2 & 17:30 & 18:00 & 28--28 & 150{,}00 & 75{,}00 & 12{,}00 \\
+    6 & 12 & 3 & 23:30 & 01:00 & 40--42 & 150{,}00 & 225{,}00 & 13{,}50 \\
+    7 & 13 & 1 & 17:00 & 17:30 & 27--27 & 50{,}00 & 25{,}00 & 4{,}00 \\
+    7 & 13 & 2 & 18:00 & 19:00 & 29--30 & 50{,}00 & 50{,}00 & 8{,}00 \\
+    7 & 13 & 3 & 19:30 & 00:00 & 32--40 & 50{,}00 & 225{,}00 & 20{,}50 \\
+    8 & 14 & 1 & 22:30 & 00:30 & 38--41 & 150{,}00 & 300{,}00 & 20{,}25 \\
+    9 & 15 & 1 & 02:00 & 04:00 & 45--48 & 150{,}00 & 300{,}00 & 18{,}00 \\
+    10 & 16 & 1 & 21:30 & 23:30 & 36--39 & 150{,}00 & 300{,}00 & 24{,}75 \\
+    11 & 17 & 1 & 00:30 & 02:00 & 42--44 & 150{,}00 & 225{,}00 & 13{,}50 \\
+    12 & 18 & 1 & 12:00 & 13:00 & 17--18 & 150{,}00 & 150{,}00 & 13{,}50 \\
+    12 & 19 & 2 & 02:30 & 04:00 & 46--48 & 150{,}00 & 225{,}00 & 13{,}50 \\
+    \hline
+    \multicolumn{7}{|r|}{Total} & 4275{,}00 & 362{,}00 \\
+    \hline
+  \end{tabular}
+  \caption{Sessions de recharge de la solution de la question 2.4.}
+  \label{tab:annexe24_sessions}
+\end{table}
+
+\newpage
+
+\subsection*{Question 3.3}
+La solution utilise 2 chargeurs rapides (80~\$) et une pointe de 300~kW (prime de 120~\$). L'énergie coûte 408{,}00~\$, pour un total de 608{,}00~\$ (665{,}00~\$ si l'on inclut les 57{,}00~\$ des 19 branchements qui sont pris en compte à la question 3.4). La période 1 commence à 04:00.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|r|r|l|c|c|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    Bus & Séjour & Chargeur & Début & Fin & Périodes & Énergie (kWh) & Coût énergie (\$) \\
+    \hline
+    1 & 1 & rapide & 13:30 & 14:30 & 20--21 & 150 & 13{,}50 \\
+    1 & 2 & rapide & 21:00 & 22:30 & 35--37 & 225 & 20{,}25 \\
+    2 & 3 & rapide & 13:30 & 15:00 & 20--22 & 225 & 20{,}25 \\
+    2 & 4 & rapide & 21:00 & 22:30 & 35--37 & 225 & 20{,}25 \\
+    3 & 5 & rapide & 14:30 & 16:00 & 22--24 & 225 & 20{,}25 \\
+    3 & 6 & rapide & 20:00 & 21:00 & 33--34 & 150 & 13{,}50 \\
+    4 & 7 & rapide & 12:30 & 13:30 & 18--19 & 150 & 13{,}50 \\
+    4 & 8 & rapide & 19:30 & 21:00 & 32--34 & 225 & 25{,}50 \\
+    5 & 9 & rapide & 15:00 & 17:00 & 23--26 & 300 & 37{,}50 \\
+    5 & 10 & rapide & 03:00 & 04:00 & 47--48 & 150 & 9{,}00 \\
+    6 & 11 & rapide & 16:00 & 18:00 & 25--28 & 300 & 48{,}00 \\
+    6 & 12 & rapide & 00:30 & 01:30 & 42--43 & 150 & 9{,}00 \\
+    7 & 13 & rapide & 18:00 & 20:00 & 29--32 & 300 & 48{,}00 \\
+    8 & 14 & rapide & 00:30 & 02:30 & 42--45 & 300 & 18{,}00 \\
+    9 & 15 & rapide & 22:30 & 00:30 & 38--41 & 300 & 20{,}25 \\
+    10 & 16 & rapide & 22:30 & 00:30 & 38--41 & 300 & 20{,}25 \\
+    11 & 17 & rapide & 02:30 & 04:00 & 46--48 & 225 & 13{,}50 \\
+    12 & 18 & rapide & 17:00 & 18:00 & 27--28 & 150 & 24{,}00 \\
+    12 & 19 & rapide & 01:30 & 03:00 & 44--46 & 225 & 13{,}50 \\
+    \hline
+    \multicolumn{7}{|r|}{Total énergie} & 408{,}00 \\
+    \hline
+  \end{tabular}
+  \caption{Sessions de recharge de la solution de la question 3.3.}
+  \label{tab:annexe3}
+\end{table}
+
 
 \end{document}
