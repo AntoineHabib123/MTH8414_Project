@@ -11,7 +11,7 @@
 \usepackage{framed}
 
 \title{Projet, MTH8414}
-\author{Antoine Habib, Isaac Valin et Kinan Toutoungy}
+\author{Antoine Habib (2473053), Isaac Valin (2221863) et Kinan Toutoungy (1904736)}
 \date{\today}
 
 \begin{document}
@@ -450,7 +450,7 @@ La solution optimale obtenue en minzinc Zinc à partire du fichier \texttt{Q2\_2
   \begin{tabular}{|l|r|r|r|r|r|r|r|}
     \hline
     \rowcolor{gray!15}
-    Plan & Énergie (\$) & Pointe (kW) & Prime (\$) & Ch. lents & Ch. rapides & Chargeurs (\$) & Facture totale (\$) \\
+    Plan & Énergie (\$) & Pointe (kW) & Prime (\$) & Ch. lents & Ch. rapides & Chargeurs (\$) & Total (\$) \\
     \hline
     Q 1.6 & 115{,}00 & 133{,}3 & 53{,}33 & -- & -- & -- & 168{,}33 \\
     \hline
@@ -472,7 +472,7 @@ La solution optimale obtenue en minzinc Zinc à partire du fichier \texttt{Q2\_2
   \begin{tabular}{|l|r|r|r|r|r|r|r|}
     \hline
     \rowcolor{gray!15}
-    Plan & Énergie (\$) & Pointe (kW) & Prime (\$) & Ch. lents & Ch. rapides & Chargeurs (\$) & Facture totale (\$) \\
+    Plan & Énergie (\$) & Pointe (kW) & Prime (\$) & Ch. lents & Ch. rapides & Chargeurs (\$) & Total (\$) \\
     \hline
     Q 1.6 & 332{,}27 & 391{,}9 & 156{,}75 & -- & -- & -- & 489{,}02 \\
     \hline
@@ -670,19 +670,14 @@ Avec \texttt{Q3\_2.mzn}, Chuffed et Gecode prouvent l'optimum sur \texttt{depot\
 
 \begin{table}[H]
   \centering
-  \begin{tabular}{|l|r|r|}
+  \begin{tabular}{|l|r|r|r|r|r|r|r|r|}
     \hline
     \rowcolor{gray!15}
-     & Chuffed & Gecode \\
+    Solveur & Ch. lents & Ch. rapides & Pointe (kW) & Infra (\$) & Opt. & nodes & failures & solveTime (s) \\
     \hline
-    Chargeurs (lents, rapides) & 0, 2 & 0, 2 \\
-    Pointe (kW) & 300 & 300 \\
-    Coût d'infrastructure (\$) & 200{,}00 & 200{,}00 \\
-    Optimalité prouvée & oui & oui \\
+    Chuffed & 0 & 2 & 300 & 200{,}00 & oui & 20\,869 & 11\,334 & 0{,}35 \\
     \hline
-    nodes & 20\,869 & 95 \\
-    failures & 11\,334 & 43 \\
-    solveTime (s) & 0{,}35 & 0{,}002 \\
+    Gecode & 0 & 2 & 300 & 200{,}00 & oui & 95 & 43 & 0{,}002 \\
     \hline
   \end{tabular}
   \caption{Résultats de la question 3.2 (\texttt{depot\_12}).}
@@ -718,17 +713,17 @@ Les deux solveurs trouvent 2 chargeurs rapides (80~\$) et une prime de $0{,}40 \
 
 \begin{table}[H]
   \centering
-  \begin{tabular}{|l|r|r|r|r|r|}
+  \begin{tabular}{|l|r|r|r|r|r|r|r|}
     \hline
     \rowcolor{gray!15}
-    Plan & Ch. lents & Ch. rapides & Pointe (kW) & Chargeurs (\$) & Prime (\$) \\
+    Plan & Énergie (\$) & Pointe (kW) & Prime (\$) & Ch. lents & Ch. rapides & Chargeurs (\$) & Total (\$) \\
     \hline
-    Q 2.2 & 1 & 2 & 350 & 95{,}00 & 140{,}00 \\
+    Q 2.2 & 362{,}00 & 350{,}0 & 140{,}00 & 1 & 2 & 95{,}00 & 597{,}00 \\
     \hline
-    Q 3.2 & 0 & 2 & 300 & 80{,}00 & 120{,}00 \\
+    Q 3.2 & 408{,}00 & 300{,}0 & 120{,}00 & 0 & 2 & 80{,}00 & 608{,}00 \\
     \hline
   \end{tabular}
-  \caption{Chargeurs et pointe des questions 2.2 et 3.2 (\texttt{depot\_12}).}
+  \caption{Comparaison des questions 2.2 et 3.2 (\texttt{depot\_12}).}
   \label{tab:q33}
 \end{table}
 
@@ -754,16 +749,14 @@ Le tableau~\ref{tab:q34} donne les meilleures solutions de \texttt{Q3\_4.mzn} su
 
 \begin{table}[H]
   \centering
-  \begin{tabular}{|l|r|r|}
+  \begin{tabular}{|l|r|r|r|r|r|r|}
     \hline
     \rowcolor{gray!15}
-     & Chuffed & Gecode \\
+    Solveur & Ch. lents & Ch. rapides & Pointe (kW) & Énergie (\$) & Coût total (\$) & Opt. \\
     \hline
-    Chargeurs (lents, rapides) & 1, 2 & 0, 2 \\
-    Pointe (kW) & 417 & 300 \\
-    Énergie (\$) & 375{,}00 & 397{,}50 \\
-    Meilleur coût total (\$) & 693{,}80 & 654{,}50 \\
-    Optimalité prouvée & non & non \\
+    Chuffed & 1 & 2 & 417 & 375{,}00 & 693{,}80 & non \\
+    \hline
+    Gecode & 0 & 2 & 300 & 397{,}50 & 654{,}50 & non \\
     \hline
   \end{tabular}
   \caption{Meilleures solutions de la question 3.4 (\texttt{depot\_12}, 120~s).}
@@ -817,37 +810,29 @@ Selon l'annonce, on donne la solution de la question 3.3 au lieu de celle de 3.5
 \subsection*{4.1}
 %Tableau
 \begin{table}[H]
-  \centering
-  \begin{tabular}{|l|r|r|r|r|r|}
-    \hline
-    \rowcolor{gray!15}
-    Question & 1.5 & 1.6 & 2.2 & 2.4 & 3.4 \\
-    \hline
-    Chargeurs lents & 0 & 0 & 1 & 1 & 0 \\
-    \hline
-    Chargeurs rapides & 12 & 12 & 2 & 2 & 2 \\
-    \hline
-    Puissance de pointe (kW) & 900 & 391{,}9 & 350 & 350 & 300 \\
-    \hline
-    Coût de l'énergie (\$) & 471{,}00 & 332{,}27 & 362{,}00 & 362{,}00 & 397{,}50 \\
-    \hline
-    Prime de puissance (\$) & 360{,}00 & 156{,}75 & 140{,}00 & 140{,}00 & 120{,}00 \\
-    \hline
-    Coût des chargeurs (\$) & 480{,}00 & 480{,}00 & 95{,}00 & 95{,}00 & 80{,}00 \\
-    \hline
-    Coût des branchements (\$) & -- & -- & -- & 57{,}00 & 57{,}00 \\
-    \hline
-    \textbf{Coût journalier total (\$)} & \textbf{1311{,}00} & \textbf{969{,}02} & \textbf{597{,}00} & \textbf{654{,}00} & \textbf{654{,}50} \\
-    \hline
-    Solveur & HiGHS & HiGHS & HiGHS & HiGHS & Gecode \\
-    \hline
-    Temps d'exécution & 0{,}3~s & 0{,}3~s & 2{,}3~s & 62~s & 120~s \\
-    \hline
-    Optimalité prouvée & oui & oui & oui & non & non \\
-    \hline
-  \end{tabular}
-  \caption{Synthèse des plans obtenus sur l'instance de référence (\texttt{depot\_12.dzn}).}
+  \small
+  \caption{Synthèse des plans obtenus sur l'instance de référence (\texttt{depot\_12.dzn}). Pour la partie~1, on compte un chargeur rapide par bus.}
   \label{tab:synthese}
+  \begin{tabular}{lccccc}
+    \toprule
+    Question                         & 1.5      & 1.6      & 2.2      & 2.4      & 3.4 \\
+    \midrule
+    Chargeurs lents                  & 0        & 0        & 1        & 1        & 0 \\
+    Chargeurs rapides                & 12       & 12       & 2        & 2        & 2 \\
+    Puissance de pointe (kW)         & 900      & 391{,}9  & 350      & 350      & 300 \\
+    \midrule
+    Coût de l'énergie (\$)           & 471{,}00 & 332{,}27 & 362{,}00 & 362{,}00 & 397{,}50 \\
+    Prime de puissance (\$)          & 360{,}00 & 156{,}75 & 140{,}00 & 140{,}00 & 120{,}00 \\
+    Coût des chargeurs (\$)          & 480{,}00 & 480{,}00 & 95{,}00  & 95{,}00  & 80{,}00 \\
+    Coût des branchements (\$)       & --       & --       & --       & 57{,}00  & 57{,}00 \\
+    \midrule
+    \textbf{Coût journalier total (\$)} & \textbf{1311{,}00} & \textbf{969{,}02} & \textbf{597{,}00} & \textbf{654{,}00} & \textbf{654{,}50} \\
+    \midrule
+    Solveur                          & HiGHS    & HiGHS    & HiGHS    & HiGHS    & Gecode \\
+    Temps d'exécution                & 0{,}3~s  & 0{,}3~s  & 2{,}3~s  & 62~s     & 120~s \\
+    Optimalité prouvée               & oui      & oui      & oui      & non      & non \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \subsection*{4.2}
