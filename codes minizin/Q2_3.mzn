@@ -70,9 +70,16 @@ solve minimize facture_totale;
 
 
 output
-  [ "Type \(k) (\(power[k]) kW: "
-    ++ "nbChargeurs = " ++ show_float(0, 4, nbChargeurs[k])| k in TYPES ]
-  ;
+  [ "Energie ($)        : \(cost)\n"
+
+  , "Pointe (kW)        : \(p_pointe)\n"
+
+  , "Prime ($)          : \(prime)\n"
+  
+  , "Chargeurs ($)      : \(cout_chargeurs) (\(nbChargeurs))\n"
+
+  , "Facture totale ($) : \(facture_totale)\n"
+  ];
 
  
   
